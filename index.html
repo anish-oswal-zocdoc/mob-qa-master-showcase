@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mob QA Master — AI-Powered Release Testing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: rgba(255,255,255,0.04);
+            --surface-solid: #111118;
+            --surface-raised: rgba(255,255,255,0.06);
+            --surface-alt: rgba(255,255,255,0.08);
+            --border: rgba(255,255,255,0.08);
+            --border-hover: rgba(255,255,255,0.14);
+            --text: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --text-muted: #6e6e73;
+            /* Mobile-inspired palette: iOS blue + Android green + warm accents */
+            --ios-blue: #0a84ff;
+            --ios-blue-glow: rgba(10, 132, 255, 0.15);
+            --android-green: #3ddc84;
+            --android-green-glow: rgba(61, 220, 132, 0.12);
+            --coral: #ff6f61;
+            --coral-glow: rgba(255, 111, 97, 0.12);
+            --amber: #ffb340;
+            --amber-glow: rgba(255, 179, 64, 0.12);
+            --lavender: #bf5af2;
+            --lavender-glow: rgba(191, 90, 242, 0.12);
+            --cyan: #5ac8fa;
+            --cyan-glow: rgba(90, 200, 250, 0.12);
+            --radius: 16px;
+            --radius-lg: 24px;
+            --radius-pill: 999px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---- Navbar ---- */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 100; padding: 0 2rem; height: 56px;
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .navbar.scrolled { border-bottom-color: var(--border); background: rgba(10, 10, 15, 0.95); }
+        .nav-logo { font-weight: 700; font-size: 0.88rem; color: var(--text); display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+        .nav-logo .logo-icon {
+            width: 28px; height: 28px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--ios-blue), var(--android-green));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.65rem; font-weight: 800; color: white;
+        }
+        .nav-links { display: flex; gap: 0.25rem; list-style: none; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.78rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 8px; transition: color 0.2s, background 0.2s;
+            white-space: nowrap;
+        }
+        .nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+        @media (max-width: 900px) { .nav-links { display: none; } }
+
+        /* ---- Reveal ---- */
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.08s; }
+        .reveal-delay-2 { transition-delay: 0.16s; }
+        .reveal-delay-3 { transition-delay: 0.24s; }
+
+        /* ---- Hero ---- */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; text-align: center; padding: 6rem 2rem 4rem;
+            position: relative; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 50% 40% at 50% 0%, rgba(10,132,255,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 35% at 25% 90%, rgba(61,220,132,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 30% 30% at 80% 80%, rgba(191,90,242,0.06) 0%, transparent 70%);
+        }
+        /* Phone silhouettes in hero background */
+        .hero-phones {
+            position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+        }
+        .hero-phone {
+            position: absolute; width: 200px; height: 400px;
+            border: 2px solid rgba(255,255,255,0.04); border-radius: 36px;
+            background: rgba(255,255,255,0.01);
+        }
+        .hero-phone:nth-child(1) { left: 5%; top: 15%; transform: rotate(-15deg); }
+        .hero-phone:nth-child(2) { right: 3%; top: 20%; transform: rotate(12deg); }
+        .hero-phone:nth-child(3) { left: 12%; bottom: 5%; transform: rotate(8deg); width: 160px; height: 320px; }
+        .hero-phone:nth-child(4) { right: 10%; bottom: 10%; transform: rotate(-10deg); width: 180px; height: 360px; }
+        .hero-phone .phone-notch {
+            width: 80px; height: 24px; margin: 10px auto 0;
+            background: rgba(255,255,255,0.03); border-radius: 0 0 14px 14px;
+        }
+
+        .hero > *:not(.hero-bg):not(.hero-phones) { position: relative; z-index: 1; }
+
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.35rem 1rem 0.35rem 0.5rem;
+            border: 1px solid var(--border); border-radius: var(--radius-pill);
+            font-size: 0.75rem; font-weight: 500; color: var(--text-secondary);
+            margin-bottom: 2rem; background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+        }
+        .hero-badge .platform-icons {
+            display: flex; gap: 4px;
+        }
+        .hero-badge .p-icon {
+            width: 20px; height: 20px; border-radius: 5px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem; font-weight: 800; color: white;
+        }
+        .p-icon.ios { background: var(--ios-blue); }
+        .p-icon.android { background: var(--android-green); color: #0a0a0f; }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 900;
+            letter-spacing: -0.04em; line-height: 1.0; margin-bottom: 1.5rem;
+        }
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, var(--ios-blue) 0%, var(--android-green) 40%, var(--lavender) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .hero-subtitle { font-size: 1.1rem; color: var(--text-secondary); max-width: 540px; line-height: 1.65; margin-bottom: 2.5rem; }
+
+        .hero-cta { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.65rem 1.4rem; border-radius: var(--radius-pill);
+            font-size: 0.85rem; font-weight: 600; text-decoration: none;
+            transition: all 0.2s; cursor: pointer; border: none; font-family: inherit;
+        }
+        .btn-primary { background: var(--ios-blue); color: white; }
+        .btn-primary:hover { background: #3a9fff; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(10,132,255,0.3); }
+        .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+        .btn-ghost:hover { border-color: var(--border-hover); color: var(--text); background: var(--surface); }
+
+        .scroll-hint { position: absolute; bottom: 2rem; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; color: var(--text-muted); font-size: 0.7rem; }
+        .scroll-line { width: 1px; height: 36px; background: linear-gradient(to bottom, var(--ios-blue), transparent); animation: scroll-fade 2s ease-in-out infinite; }
+        @keyframes scroll-fade { 0% { opacity: 0; transform: scaleY(0); transform-origin: top; } 50% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; } }
+
+        /* ---- Sections ---- */
+        section { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem; }
+        .section-label {
+            font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+            font-weight: 600; margin-bottom: 0.6rem;
+            background: linear-gradient(90deg, var(--ios-blue), var(--android-green));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        section h2 { font-size: clamp(1.75rem, 3.5vw, 2.4rem); font-weight: 800; margin-bottom: 0.6rem; letter-spacing: -0.03em; line-height: 1.15; }
+        section > .section-desc { color: var(--text-secondary); font-size: 1rem; max-width: 600px; margin-bottom: 3rem; line-height: 1.65; }
+        .section-divider { max-width: 1100px; margin: 0 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); }
+
+        /* ---- Glass cards ---- */
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.75rem;
+            transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s, box-shadow 0.25s;
+            position: relative; overflow: hidden;
+            backdrop-filter: blur(8px);
+        }
+        .card::before {
+            content: ''; position: absolute; inset: 0; border-radius: inherit;
+            background: radial-gradient(500px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(10,132,255,0.05), transparent 40%);
+            pointer-events: none;
+        }
+        .card:hover { transform: translateY(-2px); border-color: var(--border-hover); box-shadow: 0 8px 30px rgba(0,0,0,0.25); }
+        .card-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; margin-bottom: 1rem;
+        }
+        .card-icon.blue { background: var(--ios-blue-glow); }
+        .card-icon.green { background: var(--android-green-glow); }
+        .card-icon.amber { background: var(--amber-glow); }
+        .card-icon.coral { background: var(--coral-glow); }
+        .card-icon.cyan { background: var(--cyan-glow); }
+        .card-icon.lavender { background: var(--lavender-glow); }
+        .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .card p { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; }
+
+        /* ---- Weekly cycle ---- */
+        .week-track {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+            margin: 3rem 0 2rem; position: relative; align-items: start;
+        }
+        .week-track::before {
+            content: ''; position: absolute; top: 36px; left: 10%; right: 10%;
+            height: 3px; border-radius: 2px; z-index: 0;
+            background: linear-gradient(90deg, var(--ios-blue), var(--android-green), var(--amber), var(--cyan), var(--android-green));
+        }
+        .week-day { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; position: relative; z-index: 1; }
+        .week-dot {
+            width: 14px; height: 14px; border-radius: 50%;
+            border: 3px solid var(--bg); background: var(--ios-blue);
+            box-shadow: 0 0 0 2px var(--ios-blue), 0 0 12px rgba(10,132,255,0.3);
+        }
+        .week-day:nth-child(2) .week-dot { background: var(--android-green); box-shadow: 0 0 0 2px var(--android-green), 0 0 12px rgba(61,220,132,0.3); }
+        .week-day:nth-child(3) .week-dot { background: var(--amber); box-shadow: 0 0 0 2px var(--amber), 0 0 12px rgba(255,179,64,0.3); }
+        .week-day:nth-child(4) .week-dot { background: var(--cyan); box-shadow: 0 0 0 2px var(--cyan), 0 0 12px rgba(90,200,250,0.3); }
+        .week-day:nth-child(5) .week-dot { background: var(--android-green); box-shadow: 0 0 0 2px var(--android-green), 0 0 12px rgba(61,220,132,0.3); }
+        .week-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+        .week-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 0.85rem 0.75rem; text-align: center; min-width: 0;
+            /* Fixed height so all cards match */
+            height: 90px; display: flex; flex-direction: column; justify-content: center;
+        }
+        .week-card h4 { font-size: 0.78rem; font-weight: 700; margin-bottom: 0.15rem; }
+        .week-card p { font-size: 0.65rem; color: var(--text-muted); line-height: 1.35; }
+        @media (max-width: 768px) {
+            .week-track { grid-template-columns: 1fr; gap: 1rem; }
+            .week-track::before { display: none; }
+            .week-card { height: auto; }
+        }
+
+        /* Release details */
+        .release-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.5rem; }
+        .release-detail-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.5rem;
+        }
+        .release-detail-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem; }
+        .release-detail-card p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; }
+        .release-detail-card ul { list-style: none; margin-top: 0.4rem; }
+        .release-detail-card ul li { font-size: 0.8rem; color: var(--text-secondary); padding: 0.2rem 0; display: flex; align-items: flex-start; gap: 0.4rem; }
+        .release-detail-card ul li span.bullet { color: var(--text-muted); flex-shrink: 0; }
+        @media (max-width: 768px) { .release-detail { grid-template-columns: 1fr; } }
+
+        /* ---- Before / After ---- */
+        .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 2rem; }
+        @media (max-width: 768px) { .before-after { grid-template-columns: 1fr; } }
+        .ba-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; }
+        .ba-panel.before { border-color: rgba(255,111,97,0.2); }
+        .ba-panel.after { border-color: rgba(61,220,132,0.2); }
+        .ba-label { display: inline-block; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); margin-bottom: 1rem; }
+        .before .ba-label { background: var(--coral-glow); color: var(--coral); }
+        .after .ba-label { background: var(--android-green-glow); color: var(--android-green); }
+        .ba-list { list-style: none; }
+        .ba-list li { padding: 0.4rem 0; font-size: 0.85rem; color: var(--text-secondary); display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.45; }
+        .ba-list li .icon { flex-shrink: 0; margin-top: 1px; }
+        .before .ba-list li .icon { color: var(--coral); }
+        .after .ba-list li .icon { color: var(--android-green); }
+
+        /* ---- Stats ---- */
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 2.5rem 0; }
+        @media (max-width: 768px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+        .stat {
+            text-align: center; padding: 1.75rem 1rem;
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+        }
+        .stat-number {
+            font-size: 2.2rem; font-weight: 900; letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--ios-blue), var(--android-green));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+        /* ---- Timeline ---- */
+        .timeline { position: relative; padding-left: 3.5rem; }
+        .timeline::before {
+            content: ''; position: absolute; left: 14px; top: 8px; bottom: 8px;
+            width: 2px; border-radius: 1px;
+            background: linear-gradient(to bottom, var(--ios-blue), var(--android-green), var(--amber), var(--coral), var(--android-green));
+        }
+        .timeline-step {
+            position: relative; margin-bottom: 2.5rem; padding: 1.5rem;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); transition: border-color 0.2s;
+        }
+        .timeline-step:hover { border-color: var(--border-hover); }
+        .timeline-step:last-child { margin-bottom: 0; }
+        .timeline-step::before {
+            content: ''; position: absolute; left: -2.95rem; top: 1.65rem;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: var(--ios-blue); border: 3px solid var(--bg);
+            box-shadow: 0 0 0 2px var(--ios-blue);
+        }
+        .timeline-step:nth-child(2)::before { background: var(--android-green); box-shadow: 0 0 0 2px var(--android-green); }
+        .timeline-step:nth-child(3)::before { background: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
+        .timeline-step:nth-child(4)::before { background: var(--coral); box-shadow: 0 0 0 2px var(--coral); }
+        .timeline-step:nth-child(5)::before { background: var(--android-green); box-shadow: 0 0 0 2px var(--android-green); }
+        .timeline-step .step-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+        .timeline-step h3 { font-size: 1rem; font-weight: 700; }
+        .step-tag { display: inline-block; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: var(--radius-pill); }
+        .step-tag.auto { background: var(--ios-blue-glow); color: var(--ios-blue); }
+        .step-tag.interactive { background: var(--android-green-glow); color: var(--android-green); }
+        .step-tag.ai { background: var(--coral-glow); color: var(--coral); }
+        .timeline-step p { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; }
+        .timeline-step code {
+            background: rgba(255,255,255,0.06); padding: 0.12rem 0.45rem; border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--ios-blue);
+        }
+
+        /* ---- Terminal (phone-styled) ---- */
+        .terminal {
+            background: var(--surface-solid); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.8;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+        }
+        .terminal-bar {
+            background: rgba(255,255,255,0.03); padding: 0.7rem 1.25rem;
+            display: flex; gap: 7px; align-items: center; border-bottom: 1px solid var(--border);
+        }
+        .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .terminal-dot.r { background: #ff5f57; }
+        .terminal-dot.y { background: #febc2e; }
+        .terminal-dot.g { background: #28c840; }
+        .terminal-title { margin-left: 0.75rem; font-size: 0.7rem; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 500; }
+        .terminal-body { padding: 1.25rem 1.5rem; overflow-x: auto; min-height: 200px; }
+        .terminal-body .prompt { color: var(--ios-blue); font-weight: 600; }
+        .terminal-body .success { color: var(--android-green); }
+        .terminal-body .info { color: var(--cyan); }
+        .terminal-body .warn { color: var(--amber); }
+        .terminal-body .dim { color: var(--text-muted); }
+        .terminal-body .err { color: var(--coral); }
+        .terminal-body .file { color: var(--text-secondary); }
+        .terminal-body .bold { font-weight: 600; color: var(--text); }
+        .terminal-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+        .terminal-tab {
+            padding: 0.6rem 1.1rem; font-size: 0.75rem; font-weight: 500;
+            color: var(--text-muted); cursor: pointer; border: none; background: none;
+            font-family: 'Inter', sans-serif; white-space: nowrap;
+            border-bottom: 2px solid transparent; transition: all 0.2s;
+        }
+        .terminal-tab:hover { color: var(--text-secondary); }
+        .terminal-tab.active { color: var(--text); border-bottom-color: var(--ios-blue); }
+        .terminal-scene { display: none; }
+        .terminal-scene.active { display: block; }
+
+        /* ---- Command grid ---- */
+        .cmd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 0.75rem; }
+        .cmd-item {
+            display: flex; align-items: flex-start; gap: 0.85rem; padding: 1.1rem;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); transition: border-color 0.2s;
+        }
+        .cmd-item:hover { border-color: var(--border-hover); }
+        .cmd-item code {
+            flex-shrink: 0; background: rgba(255,255,255,0.06);
+            padding: 0.3rem 0.6rem; border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+            color: var(--android-green); white-space: nowrap;
+        }
+        .cmd-item .cmd-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; }
+        .cmd-item .cmd-desc strong { color: var(--text); font-weight: 600; display: block; margin-bottom: 0.1rem; font-size: 0.85rem; }
+
+        /* ---- RETEST ---- */
+        .retest-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .retest-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+        .retest-card h4 { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .retest-card p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; }
+        .tag { display: inline-block; font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: var(--radius-pill); letter-spacing: 0.03em; }
+        .tag.fail { background: var(--coral-glow); color: var(--coral); }
+        .tag.pass { background: var(--android-green-glow); color: var(--android-green); }
+        .tag.new { background: var(--ios-blue-glow); color: var(--ios-blue); }
+        .tag.retest { background: var(--amber-glow); color: var(--amber); }
+
+        /* ---- Architecture ---- */
+        .arch-vertical { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin: 3rem 0; }
+        .arch-row { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+        .arch-node {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.1rem 1.25rem; text-align: center;
+            min-width: 150px; transition: all 0.2s;
+        }
+        .arch-node:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        .arch-node.primary {
+            border-color: rgba(10,132,255,0.3);
+            background: linear-gradient(135deg, rgba(10,132,255,0.06), rgba(61,220,132,0.04));
+        }
+        .arch-node h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 0.15rem; }
+        .arch-node p { font-size: 0.7rem; color: var(--text-muted); }
+        .arch-arrow { font-size: 1.1rem; color: var(--text-muted); flex-shrink: 0; }
+
+        /* ---- Usability ---- */
+        .usability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+        .usability-item {
+            padding: 1.5rem; background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); transition: border-color 0.2s;
+        }
+        .usability-item:hover { border-color: var(--border-hover); }
+        .usability-item .ux-number {
+            font-size: 1.75rem; font-weight: 900; line-height: 1; margin-bottom: 0.4rem;
+            background: linear-gradient(135deg, var(--ios-blue), var(--android-green));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            opacity: 0.35;
+        }
+        .usability-item h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.35rem; }
+        .usability-item p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; }
+
+        /* ---- Track Record ---- */
+        .artifact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+        .artifact-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.5rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .artifact-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        .artifact-card .artifact-type {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+            padding: 0.2rem 0.55rem; border-radius: var(--radius-pill); display: inline-block; margin-bottom: 0.85rem;
+        }
+        .artifact-card .artifact-type.notes { background: var(--ios-blue-glow); color: var(--ios-blue); }
+        .artifact-card .artifact-type.suite { background: var(--android-green-glow); color: var(--android-green); }
+        .artifact-card .artifact-type.ticket { background: var(--coral-glow); color: var(--coral); }
+        .artifact-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.35rem; }
+        .artifact-card p { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem; line-height: 1.45; }
+        .artifact-card a {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            font-size: 0.78rem; color: var(--ios-blue); text-decoration: none; font-weight: 500; transition: color 0.2s;
+        }
+        .artifact-card a:hover { color: var(--text); }
+        .artifact-card a .arrow { transition: transform 0.2s; }
+        .artifact-card a:hover .arrow { transform: translateX(3px); }
+
+        /* ---- File tree ---- */
+        .file-tree {
+            background: var(--surface-solid); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.75rem;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.9;
+            overflow-x: auto;
+        }
+        .file-tree .folder { color: var(--ios-blue); font-weight: 600; }
+        .file-tree .file { color: var(--text-secondary); }
+        .file-tree .annotation { color: var(--text-muted); font-style: italic; }
+
+        /* ---- Footer ---- */
+        footer {
+            text-align: center; padding: 3.5rem 2rem;
+            color: var(--text-muted); font-size: 0.78rem; border-top: 1px solid var(--border);
+        }
+        footer strong { color: var(--text); font-weight: 600; }
+        footer .footer-platforms {
+            display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 0.75rem;
+        }
+        footer .footer-platforms span {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-pill);
+            border: 1px solid var(--border);
+        }
+
+        /* ---- Inline code ---- */
+        p code, li code, .usability-item code {
+            background: rgba(255,255,255,0.06); padding: 0.12rem 0.4rem; border-radius: 5px;
+            font-size: 0.8rem; color: var(--ios-blue); font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 768px) {
+            section { padding: 4rem 1.25rem; }
+            .hero { padding: 5rem 1.25rem 3rem; }
+            .hero-phone { display: none; }
+            .cards, .cmd-grid { grid-template-columns: 1fr; }
+            .arch-row { flex-direction: column; }
+            .arch-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+    <div class="nav-logo">
+        <div class="logo-icon">QA</div>
+        Mob QA Master
+    </div>
+    <ul class="nav-links">
+        <li><a href="#release-cycle">Release Cycle</a></li>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#lifecycle">Pipeline</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#commands">Commands</a></li>
+        <li><a href="#usability">Usability</a></li>
+        <li><a href="#track-record">Track Record</a></li>
+    </ul>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-phones">
+        <div class="hero-phone"><div class="phone-notch"></div></div>
+        <div class="hero-phone"><div class="phone-notch"></div></div>
+        <div class="hero-phone"><div class="phone-notch"></div></div>
+        <div class="hero-phone"><div class="phone-notch"></div></div>
+    </div>
+    <div class="hero-badge reveal">
+        <div class="platform-icons">
+            <span class="p-icon ios">i</span>
+            <span class="p-icon android">A</span>
+        </div>
+        Claude Code Skill &middot; Zocdoc Mobile
+    </div>
+    <h1 class="reveal reveal-delay-1">Mob<br><span class="gradient">QA Master</span></h1>
+    <p class="hero-subtitle reveal reveal-delay-2">AI-powered release testing for Zocdoc's weekly mobile release cycle. PR analysis, interactive testing, automated bug investigation — all inside Claude Code.</p>
+    <div class="hero-cta reveal reveal-delay-3">
+        <a href="#demo" class="btn btn-primary">See it in action</a>
+        <a href="#release-cycle" class="btn btn-ghost">How releases work</a>
+    </div>
+    <div class="scroll-hint"><div class="scroll-line"></div></div>
+</div>
+
+<!-- Release Cycle -->
+<section id="release-cycle">
+    <div class="section-label reveal">The Release Cycle</div>
+    <h2 class="reveal">Weekly releases, every week</h2>
+    <p class="section-desc reveal">Both Android and iOS follow a weekly release train. Monday a new cycle begins, by Friday we need a tested, signed-off build ready to ship the following Monday.</p>
+
+    <div class="week-track reveal">
+        <div class="week-day">
+            <div class="week-label">Monday</div>
+            <div class="week-dot"></div>
+            <div class="week-card">
+                <h4>Cycle Starts</h4>
+                <p>New release cut. Notes & test suite generated.</p>
+            </div>
+        </div>
+        <div class="week-day">
+            <div class="week-label">Tue – Wed</div>
+            <div class="week-dot"></div>
+            <div class="week-card">
+                <h4>Testing</h4>
+                <p>Execute test cases. Failures trigger auto-investigation.</p>
+            </div>
+        </div>
+        <div class="week-day">
+            <div class="week-label">Mid-week</div>
+            <div class="week-dot"></div>
+            <div class="week-card">
+                <h4>Fixes & Builds</h4>
+                <p>Devs fix bugs. New builds drop. RETEST flagged.</p>
+            </div>
+        </div>
+        <div class="week-day">
+            <div class="week-label">Thursday</div>
+            <div class="week-dot"></div>
+            <div class="week-card">
+                <h4>Retest Cycle</h4>
+                <p>Focus on RETEST cases. Validate fixes landed.</p>
+            </div>
+        </div>
+        <div class="week-day">
+            <div class="week-label">Friday</div>
+            <div class="week-dot"></div>
+            <div class="week-card">
+                <h4>Sign-off</h4>
+                <p>All pass. Approved. Ships Monday morning.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="release-detail reveal">
+        <div class="release-detail-card">
+            <h4>📱 Dual-platform cadence</h4>
+            <p>Android and iOS release independently on the same weekly schedule. Each platform has its own QA Master session, test suite, and state tracking.</p>
+        </div>
+        <div class="release-detail-card">
+            <h4>👥 Cross-team contributions</h4>
+            <p>PRs come from all patient-side teams — Booking, Search, Insurance, Growth. QA Master auto-categorizes by module.</p>
+        </div>
+        <div class="release-detail-card">
+            <h4>🔁 Multiple builds per release</h4>
+            <p>Bug fixes during the week create new builds. QA Master handles transitions:</p>
+            <ul>
+                <li><span class="bullet">→</span> Prior results carry forward</li>
+                <li><span class="bullet">→</span> Delta PRs detected automatically</li>
+                <li><span class="bullet">→</span> RETEST flags set intelligently</li>
+                <li><span class="bullet">→</span> New TCs appended for new PRs</li>
+            </ul>
+        </div>
+        <div class="release-detail-card">
+            <h4>🚀 Monday ship</h4>
+            <p>Once QA signs off Friday, the approved build ships to production Monday morning. The next release cycle starts that same day.</p>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Overview -->
+<section id="overview">
+    <div class="section-label reveal">Overview</div>
+    <h2 class="reveal">Five skills. One workflow.</h2>
+    <p class="section-desc reveal">QA Master coordinates specialized sub-skills — each handles one concern, all managed through a conversational interface.</p>
+
+    <div class="cards">
+        <div class="card reveal">
+            <div class="card-icon blue">📋</div>
+            <h3>Release Notes Generator</h3>
+            <p>Fetches every PR tagged for a release, analyzes diffs and labels, produces dual-audience notes — executive summary for stakeholders, QA notes with testing steps and flag names.</p>
+        </div>
+        <div class="card reveal reveal-delay-1">
+            <div class="card-icon green">🧪</div>
+            <h3>Test Suite Generator</h3>
+            <p>Transforms release notes into a CSV test suite with TC-IDs, numbered steps, prerequisites, feature flags, and auto-appended regression scouts.</p>
+        </div>
+        <div class="card reveal reveal-delay-2">
+            <div class="card-icon amber">🎮</div>
+            <h3>QA Master (Orchestrator)</h3>
+            <p>The control center. Manages session state, renders test cases, tracks results, handles multi-build carry-forward, and coordinates all skills.</p>
+        </div>
+        <div class="card reveal reveal-delay-1">
+            <div class="card-icon coral">🔍</div>
+            <h3>Bug Investigator</h3>
+            <p>Triggered on failure. Searches source code, traces the logic error to an exact file and line, outputs a copy-ready Jira ticket with root cause and fix.</p>
+        </div>
+        <div class="card reveal reveal-delay-2">
+            <div class="card-icon cyan">🕵️</div>
+            <h3>Bug Detective</h3>
+            <p>Ad-hoc investigation outside the test cycle. Uses git blame, commit history, and release notes to trace regressions to their source PR.</p>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Before / After -->
+<section id="problem">
+    <div class="section-label reveal">Before & After</div>
+    <h2 class="reveal">What changes with QA Master</h2>
+    <p class="section-desc reveal">The traditional mobile QA cycle is manual and loses context between builds. QA Master automates the tedious parts and keeps everything connected.</p>
+
+    <div class="before-after reveal">
+        <div class="ba-panel before">
+            <div class="ba-label">Before</div>
+            <ul class="ba-list">
+                <li><span class="icon">✕</span> Manually read each PR to write release notes</li>
+                <li><span class="icon">✕</span> Create test cases from scratch in a spreadsheet</li>
+                <li><span class="icon">✕</span> Track pass/fail in a shared doc — easy to lose state</li>
+                <li><span class="icon">✕</span> New build — re-read all PRs to see what changed</li>
+                <li><span class="icon">✕</span> On failure, manually audit source code for bug ticket</li>
+                <li><span class="icon">✕</span> Context lost between sessions and builds</li>
+            </ul>
+        </div>
+        <div class="ba-panel after">
+            <div class="ba-label">After</div>
+            <ul class="ba-list">
+                <li><span class="icon">✓</span> Notes auto-generated from PR diffs, dual-audience</li>
+                <li><span class="icon">✓</span> Test suite generated with steps, flags, regression scouts</li>
+                <li><span class="icon">✓</span> State persisted in JSON — resume any point, any session</li>
+                <li><span class="icon">✓</span> Delta PRs detected, RETEST flags set automatically</li>
+                <li><span class="icon">✓</span> Bug Investigator outputs Jira ticket in seconds</li>
+                <li><span class="icon">✓</span> Full build lineage and result carry-forward</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="stats reveal">
+        <div class="stat"><div class="stat-number">5x</div><div class="stat-label">Faster note generation</div></div>
+        <div class="stat"><div class="stat-number">0</div><div class="stat-label">Manual TC authoring</div></div>
+        <div class="stat"><div class="stat-number">~30s</div><div class="stat-label">Root cause per failure</div></div>
+        <div class="stat"><div class="stat-number">100%</div><div class="stat-label">State persistence</div></div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Pipeline -->
+<section id="lifecycle">
+    <div class="section-label reveal">How It Works</div>
+    <h2 class="reveal">The QA Master pipeline</h2>
+    <p class="section-desc reveal">Within each weekly cycle, QA Master manages the full testing pipeline — from setup through sign-off, across as many builds as needed.</p>
+
+    <div class="timeline">
+        <div class="timeline-step reveal">
+            <div class="step-header"><h3>1. Setup — Generate Notes & Suite</h3><span class="step-tag auto">Automated</span></div>
+            <p>Run <code>Setup 3.240.0</code> and provide the build number. QA Master fetches all PRs, analyzes diffs, generates release notes (executive + QA), builds the CSV test suite, and initializes <code>state.json</code>.</p>
+        </div>
+        <div class="timeline-step reveal">
+            <div class="step-header"><h3>2. Test Execution</h3><span class="step-tag interactive">Interactive</span></div>
+            <p>Run <code>test all</code>. Each case is rendered with scenario, prereqs, steps, and expected result. Respond with <code>pass</code>, <code>fail</code>, or <code>skip</code>. Filter by module, developer, or PR. State saves after every action.</p>
+        </div>
+        <div class="timeline-step reveal">
+            <div class="step-header"><h3>3. Failure — AI Bug Investigation</h3><span class="step-tag ai">AI-Powered</span></div>
+            <p>On <code>fail</code>, QA Master collects actual vs. expected behavior, launches Bug Investigator. It greps source code, finds the file and line, outputs a Jira ticket with root cause and suggested fix.</p>
+        </div>
+        <div class="timeline-step reveal">
+            <div class="step-header"><h3>4. New Build — Smart RETEST</h3><span class="step-tag auto">Automated</span></div>
+            <p>New build mid-week? Run <code>Setup 3.240.0</code> again. Prior results carry forward, delta PRs detected, new TCs appended, RETEST flags set by module overlap and change severity.</p>
+        </div>
+        <div class="timeline-step reveal">
+            <div class="step-header"><h3>5. Sign-off</h3><span class="step-tag interactive">Interactive</span></div>
+            <p>Run <code>test retest</code> for flagged cases. Once all pass, release approved. Completion summary shows final tally — ready for Monday ship.</p>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Demo -->
+<section id="demo">
+    <div class="section-label reveal">In Action</div>
+    <h2 class="reveal">See how it works</h2>
+    <p class="section-desc reveal">Click through the tabs to see real session flows — setup, testing, failure investigation, multi-build transitions.</p>
+
+    <div class="reveal">
+        <div class="terminal">
+            <div class="terminal-bar">
+                <div class="terminal-dot r"></div>
+                <div class="terminal-dot y"></div>
+                <div class="terminal-dot g"></div>
+                <span class="terminal-title">Claude Code &mdash; Mob QA Master</span>
+            </div>
+            <div class="terminal-tabs">
+                <button class="terminal-tab active" data-scene="setup">Setup</button>
+                <button class="terminal-tab" data-scene="testing">Testing</button>
+                <button class="terminal-tab" data-scene="fail">Fail Flow</button>
+                <button class="terminal-tab" data-scene="retest">New Build</button>
+                <button class="terminal-tab" data-scene="status">Status</button>
+            </div>
+            <div class="terminal-body">
+                <div class="terminal-scene active" id="scene-setup">
+<span class="prompt">&gt;</span> Setup 3.240.0
+
+<span class="dim">What is the build number for this release?</span>
+<span class="prompt">&gt;</span> 1880
+
+<span class="dim">Fetching PRs labeled zocdoc-3.240.0... 14 PRs found</span>
+<span class="dim">Analyzing diffs... categorizing features, fixes, teardowns...</span>
+<span class="dim">Generating executive summary + QA notes...</span>
+<span class="dim">Building test suite... scanning for high-risk regressions...</span>
+
+<span class="success">✅ Release 3.240.0 (Build 1880) ready.</span>
+   Notes: Mob-Release-3.240.0-Notes.md
+   Suite: Mob-Test-Suite-3.240.0.csv
+   State: state.json initialized
+
+   <span class="bold">Total TCs:   30</span>
+   <span class="dim">Modules:     Booking, Search, Insurance, Auth, Regression</span>
+   <span class="dim">Regressions: 4 high-risk scouts added</span>
+   <span class="dim">Flags:       Android_BookingReskin, Android_SICFlow, Android_MapSync</span>
+
+Run <span class="info">'test all'</span> to begin, or filter:
+   <span class="dim">'test PR-7105'  'test @ryan'  'test Booking'</span>
+                </div>
+
+                <div class="terminal-scene" id="scene-testing">
+<span class="prompt">&gt;</span> test all
+
+<span class="info">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+<span class="info">TC-001</span> | <span class="bold">Booking</span> | PR-7105 | @ryan-allen
+<span class="info">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+<span class="bold">SCENARIO:</span> Verify new booking confirmation animation
+
+<span class="bold">PRE-REQS:</span>
+  • Android_BookingReskin=ON
+  • Logged-in patient account
+  • Large Accessibility Font: verify layout integrity
+
+<span class="bold">STEPS:</span>
+  1. Open app and search for a provider
+  2. Select an available time slot
+  3. Complete the booking flow
+  4. Observe the confirmation screen
+
+<span class="bold">EXPECTED:</span> Smooth Lottie animation plays on confirmation
+
+<span class="dim">&gt; pass / fail / skip / explain / next</span>
+
+<span class="prompt">&gt;</span> pass
+<span class="success">✅ TC-001 marked PASS.</span>
+
+<span class="info">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+<span class="info">TC-002</span> | <span class="bold">Search</span> | PR-7120 | @jane-smith
+<span class="info">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+<span class="bold">SCENARIO:</span> Verify map cards sync with pin selection
+<span class="dim">...</span>
+                </div>
+
+                <div class="terminal-scene" id="scene-fail">
+<span class="prompt">&gt;</span> fail
+
+<span class="warn">What actually happened? Describe the actual behavior:</span>
+<span class="prompt">&gt;</span> The confirmation screen shows a blank white space where
+   the animation should be. No Lottie animation plays.
+
+<span class="warn">What did you expect?</span>
+<span class="dim">(Default: 'Smooth Lottie animation plays on confirmation')</span>
+<span class="prompt">&gt;</span> confirm
+
+<span class="warn">Steps to reproduce?</span>
+<span class="dim">(Default from test case — confirm or amend)</span>
+<span class="prompt">&gt;</span> confirm
+
+<span class="dim">Investigating... searching source code...</span>
+<span class="dim">grep -rl "BookingConfirmation\|LottieAnimation" --include="*.kt"</span>
+<span class="dim">Found: BookingConfirmationFragment.kt</span>
+
+<span class="err">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+<span class="err">📋 JIRA TICKET — READY TO COPY</span>
+<span class="err">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+
+<span class="bold">TITLE:</span> [Mob] Booking confirmation Lottie animation blank
+
+<span class="bold">ROOT CAUSE (From Claude):</span>
+File: <span class="file">features/booking/BookingConfirmationFragment.kt:142</span>
+The isReskinEnabled check guards Lottie setup but has no
+fallback — asset path refactored in PR-7105, resolver
+returns null silently.
+
+<span class="bold">SUGGESTED FIX:</span>
+<span class="dim">Update asset path from "booking_confirm" to</span>
+<span class="dim">"booking_confirm_v2" in LottieAnimationConfig.kt:28</span>
+
+<span class="err">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+
+<span class="err">❌ TC-001 marked FAIL.</span>
+<span class="dim">Notes column updated with ticket summary.</span>
+                </div>
+
+                <div class="terminal-scene" id="scene-retest">
+<span class="prompt">&gt;</span> Setup 3.240.0
+
+<span class="warn">⚠️ Previous build detected: 1880</span>
+   <span class="success">25 PASS</span> · <span class="err">1 FAIL</span> · <span class="dim">4 SKIP</span>
+
+<span class="dim">What is the new build number?</span>
+<span class="prompt">&gt;</span> 1885
+
+<span class="dim">Fetching delta PRs (not in build 1880)... 3 found</span>
+<span class="dim">Running RETEST logic...</span>
+
+<span class="success">✅ Build 1885 initialized from 1880.</span>
+
+   Carried forward:  <span class="success">25 PASS</span> · <span class="err">1 FAIL</span>
+   Flagged RETEST:   <span class="warn">4 TCs</span> <span class="dim">(new PRs touch related areas)</span>
+   New TCs added:    <span class="info">2</span> <span class="dim">(from 3 delta PRs)</span>
+   Needs attention:  <span class="bold">7 TCs total</span>
+
+   <span class="dim">RETEST reasons:</span>
+   <span class="warn">TC-003</span> <span class="dim">PR-7290 touches Search module (previously PASS)</span>
+   <span class="warn">TC-011</span> <span class="dim">PR-7291 references PR-7105 (previously FAIL)</span>
+   <span class="warn">TC-018</span> <span class="dim">PR-7290 touches Search module (previously PASS)</span>
+   <span class="warn">TC-022</span> <span class="dim">PR-7292 modifies Insurance model (previously PASS)</span>
+
+Run <span class="info">'test retest'</span> to focus on flagged cases.
+                </div>
+
+                <div class="terminal-scene" id="scene-status">
+<span class="prompt">&gt;</span> status
+
+<span class="info">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+Release 3.240.0 | Current Build: <span class="bold">1885</span>
+<span class="info">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+Total TCs:       32
+<span class="success">✅ Pass:         25</span>
+<span class="err">❌ Fail:          1</span>
+<span class="warn">🔁 Retest:        4</span>
+⏭ Skip:           0
+⬜ Remaining:      2
+<span class="info">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+Build history: 1880 → <span class="bold">1885</span>
+Filter active: all
+
+<span class="dim">Coverage by module:</span>
+  Booking     <span class="success">██████████</span><span class="warn">██</span>       8/10
+  Search      <span class="success">████████</span><span class="warn">██</span><span class="dim">██</span>     8/12
+  Insurance   <span class="success">██████</span><span class="warn">██</span>          6/8
+  Regression  <span class="success">████</span>                4/4
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Commands -->
+<section id="commands">
+    <div class="section-label reveal">Commands</div>
+    <h2 class="reveal">Natural-language driven</h2>
+    <p class="section-desc reveal">No flags to memorize, no config files. Short phrases typed directly in the Claude Code conversation.</p>
+
+    <div class="cmd-grid">
+        <div class="cmd-item reveal"><code>Setup X.X.X</code><div class="cmd-desc"><strong>Initialize release</strong>Start a new cycle or add a build. Auto-detects prior builds.</div></div>
+        <div class="cmd-item reveal reveal-delay-1"><code>Status</code><div class="cmd-desc"><strong>Live dashboard</strong>Pass/fail/skip counts, build history, module coverage.</div></div>
+        <div class="cmd-item reveal"><code>test all</code><div class="cmd-desc"><strong>Run all cases</strong>Steps through every untested case. Persists after each action.</div></div>
+        <div class="cmd-item reveal reveal-delay-1"><code>test retest</code><div class="cmd-desc"><strong>Flagged only</strong>Focus on RETEST-flagged TCs. Fastest path to sign-off.</div></div>
+        <div class="cmd-item reveal"><code>test PR-4821</code><div class="cmd-desc"><strong>Filter by PR</strong>Run only cases linked to a specific pull request.</div></div>
+        <div class="cmd-item reveal reveal-delay-1"><code>test @ryan</code><div class="cmd-desc"><strong>Filter by developer</strong>Cases by a specific dev. Great for review pairing.</div></div>
+        <div class="cmd-item reveal"><code>test Booking</code><div class="cmd-desc"><strong>Filter by module</strong>Cases in a feature area: Booking, Search, Insurance, etc.</div></div>
+        <div class="cmd-item reveal reveal-delay-1"><code>pass</code><div class="cmd-desc"><strong>Mark PASS</strong>Records result, updates CSV + state, auto-advances.</div></div>
+        <div class="cmd-item reveal"><code>fail</code><div class="cmd-desc"><strong>Trigger fail flow</strong>Collects details, launches Bug Investigator, outputs Jira ticket.</div></div>
+        <div class="cmd-item reveal reveal-delay-1"><code>skip</code><div class="cmd-desc"><strong>Skip & advance</strong>Mark skipped and move on.</div></div>
+        <div class="cmd-item reveal"><code>explain</code><div class="cmd-desc"><strong>More context</strong>Expanded PR context, module, flag details.</div></div>
+        <div class="cmd-item reveal reveal-delay-1"><code>next</code><div class="cmd-desc"><strong>Advance without marking</strong>Move to next case, no result recorded.</div></div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- RETEST -->
+<section id="retest">
+    <div class="section-label reveal">Intelligence</div>
+    <h2 class="reveal">Smart RETEST logic</h2>
+    <p class="section-desc reveal">New build mid-week? QA Master analyzes delta PRs against existing results and flags exactly what needs retesting.</p>
+
+    <div class="retest-flow reveal">
+        <div class="retest-card">
+            <h4><span class="tag fail">FAIL</span> <span style="color:var(--text-muted)">→</span> <span class="tag retest">RETEST</span></h4>
+            <p>Failed TC promoted to RETEST when a delta PR touches the same module or references the original failing PR. Otherwise carries forward unchanged.</p>
+        </div>
+        <div class="retest-card">
+            <h4><span class="tag pass">PASS</span> <span style="color:var(--text-muted)">→</span> <span class="tag retest">RETEST</span></h4>
+            <p>Passing TC flagged only for <strong style="color:var(--text)">non-trivial</strong> same-module changes — bug fixes, UI changes, refactors, API changes. CI and docs excluded.</p>
+        </div>
+        <div class="retest-card">
+            <h4><span class="tag new">NEW</span> TCs appended</h4>
+            <p>Delta PRs without existing coverage get new TCs appended. IDs continue sequentially — no gaps, no resets.</p>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Usability -->
+<section id="usability">
+    <div class="section-label reveal">Usability</div>
+    <h2 class="reveal">Designed for real testing sessions</h2>
+    <p class="section-desc reveal">Every decision serves the weekly workflow. Open terminal, type one command, start testing.</p>
+
+    <div class="usability-grid">
+        <div class="usability-item reveal"><div class="ux-number">01</div><h4>Zero setup burden</h4><p>One command — <code>Setup 3.240.0</code> — fetches PRs, generates notes, builds the suite, initializes state. No config files.</p></div>
+        <div class="usability-item reveal reveal-delay-1"><div class="ux-number">02</div><h4>Conversational interface</h4><p>No GUI. Type <code>test Booking</code>, <code>pass</code>, <code>fail</code>. AI knows which TC and build you're on.</p></div>
+        <div class="usability-item reveal reveal-delay-2"><div class="ux-number">03</div><h4>One case at a time</h4><p>Cases rendered individually — scenario, prereqs, steps, expected. No overwhelming spreadsheet. Focus on what's in front of you.</p></div>
+        <div class="usability-item reveal"><div class="ux-number">04</div><h4>Flexible filtering</h4><p>Slice by module, developer, PR, or RETEST-flagged. Mix across sessions — state tracks regardless of filter order.</p></div>
+        <div class="usability-item reveal reveal-delay-1"><div class="ux-number">05</div><h4>Session resilience</h4><p>Close terminal, come back days later. <code>state.json</code> picks up exactly where you left off. Every action persisted immediately.</p></div>
+        <div class="usability-item reveal reveal-delay-2"><div class="ux-number">06</div><h4>Guided fail flow</h4><p>Three questions with pre-filled defaults from the test case. Confirm with one word or override. No blank forms.</p></div>
+        <div class="usability-item reveal"><div class="ux-number">07</div><h4>Copy-ready output</h4><p>Bug tickets paste directly into Jira. Release notes come dual-format — executive summary + engineering detail.</p></div>
+        <div class="usability-item reveal reveal-delay-1"><div class="ux-number">08</div><h4>Progressive disclosure</h4><p>Type <code>explain</code> for expanded context. Information layered, not dumped.</p></div>
+        <div class="usability-item reveal reveal-delay-2"><div class="ux-number">09</div><h4>Build continuity</h4><p>New build mid-week? Results carry forward, delta PRs detected, only impacted cases flagged. Prior work never wasted.</p></div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Track Record -->
+<section id="track-record">
+    <div class="section-label reveal">Track Record</div>
+    <h2 class="reveal">Used every week, in production</h2>
+    <p class="section-desc reveal">QA Master powers the weekly mobile release cycle. Real artifacts from recent releases.</p>
+
+    <div class="artifact-grid">
+        <div class="artifact-card reveal">
+            <div class="artifact-type notes">Release Notes</div>
+            <h4>Weekly Release Notes</h4>
+            <p>Dual-audience notes generated from PR analysis — executive summary + QA notes with testing steps and flag names.</p>
+            <a href="https://docs.google.com/document/d/1W4vW2G7_P_BP6WgkEfG-aHSWHnYMNyaH-S4UJkPT4JY/edit?tab=t.w7vcrf6r19lg#heading=h.3j9gu78aa7ik" target="_blank" rel="noopener">View release notes <span class="arrow">→</span></a>
+        </div>
+        <div class="artifact-card reveal reveal-delay-1">
+            <div class="artifact-type suite">Test Suite</div>
+            <h4>Generated Test Suite</h4>
+            <p>CSV with TC-IDs, steps, prerequisites, flags, and regression scouts — generated directly from notes.</p>
+            <a href="https://docs.google.com/spreadsheets/d/1ygz_1hrLV9784jq_SZmMIasoqu-isq2ohB0LkZiLNwA/edit?usp=sharing" target="_blank" rel="noopener">View test suite <span class="arrow">→</span></a>
+        </div>
+        <div class="artifact-card reveal reveal-delay-2">
+            <div class="artifact-type suite">Test Suite</div>
+            <h4>Cross-Release Suite</h4>
+            <p>Another weekly suite showing multi-module coverage across Booking, Search, Insurance, and Regression scouts.</p>
+            <a href="https://docs.google.com/spreadsheets/d/14ZbSMg2TO-pkLMxxp4uvk2Jvnrwa2Wv-ZWQ-mQ-bc7c/edit?gid=2133124279#gid=2133124279" target="_blank" rel="noopener">View test suite <span class="arrow">→</span></a>
+        </div>
+        <div class="artifact-card reveal">
+            <div class="artifact-type ticket">Bug Ticket</div>
+            <h4>PATINS-3627</h4>
+            <p>Bug ticket from Bug Investigator — root cause analysis and suggested fix from source code audit.</p>
+            <a href="https://zocdoc.atlassian.net/browse/PATINS-3627" target="_blank" rel="noopener">View in Jira <span class="arrow">→</span></a>
+        </div>
+        <div class="artifact-card reveal reveal-delay-1">
+            <div class="artifact-type ticket">Bug Ticket</div>
+            <h4>REL-5282</h4>
+            <p>Release-blocking issue caught during QA cycle, filed with full repro steps and code-level root cause.</p>
+            <a href="https://zocdoc.atlassian.net/browse/REL-5282" target="_blank" rel="noopener">View in Jira <span class="arrow">→</span></a>
+        </div>
+        <div class="artifact-card reveal reveal-delay-2">
+            <div class="artifact-type ticket">Bug Ticket</div>
+            <h4>PINATA-7025</h4>
+            <p>AI-generated ticket with automated source investigation and Jira-ready formatting.</p>
+            <a href="https://zocdoc.atlassian.net/browse/PINATA-7025" target="_blank" rel="noopener">View in Jira <span class="arrow">→</span></a>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Architecture -->
+<section id="architecture">
+    <div class="section-label reveal">Architecture</div>
+    <h2 class="reveal">How the skills connect</h2>
+    <p class="section-desc reveal">QA Master orchestrates independent sub-skills through shared state and file conventions.</p>
+
+    <div class="arch-vertical reveal">
+        <div class="arch-row">
+            <div class="arch-node"><h4>Release Notes Generator</h4><p>PR analysis & categorization</p></div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node primary"><h4>QA Master</h4><p>Orchestrator & state manager</p></div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node"><h4>Test Suite Generator</h4><p>CSV with TCs, steps, flags</p></div>
+        </div>
+        <span class="arch-arrow" style="font-size: 1rem;">↕</span>
+        <div class="arch-row">
+            <div class="arch-node"><h4>Bug Investigator</h4><p>Source code audit on failure</p></div>
+            <span class="arch-arrow">⟷</span>
+            <div class="arch-node"><h4>Bug Detective</h4><p>Ad-hoc git history tracing</p></div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- File structure -->
+<section id="structure">
+    <div class="section-label reveal">Structure</div>
+    <h2 class="reveal">Release asset layout</h2>
+    <p class="section-desc reveal">Every version gets its own directory. Each build is a subfolder with suite, notes, and state.</p>
+
+    <div class="file-tree reveal">
+<span class="folder">release/</span>
+├── <span class="folder">3.238.0/</span>
+│   └── <span class="folder">1873/</span>
+│       ├── <span class="file">Mob-Release-3.238.0-Notes.md</span>
+│       ├── <span class="file">Mob-Test-Suite-3.238.0.csv</span>
+│       └── <span class="file">state.json</span>
+├── <span class="folder">3.239.0/</span>
+│   └── <span class="folder">1878/</span>
+│       ├── <span class="file">Mob-Release-3.239.0-Notes.md</span>
+│       ├── <span class="file">Mob-Test-Suite-3.239.0.csv</span>
+│       └── <span class="file">state.json</span>
+└── <span class="folder">3.240.0/</span>
+    ├── <span class="folder">1880/</span>                            <span class="annotation">← first build (baseline)</span>
+    │   ├── <span class="file">Mob-Release-3.240.0-Notes.md</span>
+    │   ├── <span class="file">Mob-Test-Suite-3.240.0.csv</span>
+    │   └── <span class="file">state.json</span>
+    └── <span class="folder">1885/</span>                            <span class="annotation">← subsequent build (delta)</span>
+        ├── <span class="file">Mob-Release-3.240.0-Notes-delta.md</span>  <span class="annotation">← only new PRs</span>
+        ├── <span class="file">Mob-Test-Suite-3.240.0.csv</span>          <span class="annotation">← carried + appended</span>
+        └── <span class="file">state.json</span>                         <span class="annotation">← results carried forward</span>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-platforms">
+        <span>📱 iOS</span>
+        <span>🤖 Android</span>
+    </div>
+    <p>Built with <strong>Claude Code Skills</strong> &middot; Mob QA Master &middot; Zocdoc Mobile QA</p>
+</footer>
+
+<script>
+    // Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    reveals.forEach(el => revealObserver.observe(el));
+
+    // Terminal tabs
+    document.querySelectorAll('.terminal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.terminal-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.terminal-scene').forEach(s => s.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('scene-' + tab.dataset.scene).classList.add('active');
+        });
+    });
+
+    // Card mouse glow
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
+            card.style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
+        });
+    });
+</script>
+
+</body>
+</html>
